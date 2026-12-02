@@ -1,0 +1,8 @@
+Console is in 'commands' mode, prefix expressions with '?'.
+Tried to launch debugger with: {
+  "request": "launch",
+  "terminal": "console",
+  "name": "Debug day 02 tests",
+  "cwd": "/home/timfiss/Projects/AoC2026"
+}
+error: The "program" attribute is required for launch.
