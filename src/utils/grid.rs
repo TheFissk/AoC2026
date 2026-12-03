@@ -36,23 +36,27 @@ impl<T> Grid<T> {
         Self::from_rows(rows.into_iter().map(|row| row.bytes().map(&f)))
     }
 
-    pub fn get(&self, x: usize, y: usize) -> Option<&T> {
+    pub fn get<N: TryInto<usize>>(&self, x: N, y: N) -> Option<&T> {
+        let (x, y) = (x.try_into().ok()?, y.try_into().ok()?);
         self.index(x, y).map(|i| &self.cells[i])
     }
 
-    pub fn get_mut(&mut self, x: usize, y: usize) -> Option<&mut T> {
+    pub fn get_mut<N: TryInto<usize>>(&mut self, x: N, y: N) -> Option<&mut T> {
+        let (x, y) = (x.try_into().ok()?, y.try_into().ok()?);
         self.index(x, y).map(|i| &mut self.cells[i])
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = &T> {
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = &T> + ExactSizeIterator {
         self.cells.iter()
     }
 
-    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut T> {
+    pub fn iter_mut(&mut self) -> impl DoubleEndedIterator<Item = &mut T> + ExactSizeIterator {
         self.cells.iter_mut()
     }
 
-    pub fn iter_coords(&self) -> impl Iterator<Item = ((usize, usize), &T)> {
+    pub fn iter_coords(
+        &self,
+    ) -> impl DoubleEndedIterator<Item = ((usize, usize), &T)> + ExactSizeIterator {
         self.cells
             .iter()
             .enumerate()
