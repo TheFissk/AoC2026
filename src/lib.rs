@@ -1,4 +1,4 @@
-use std::{fs, path::Path, str::FromStr};
+use std::{fs, path::Path, str::FromStr, time::Instant};
 pub mod utils;
 
 pub enum InputKind {
@@ -92,8 +92,13 @@ pub fn run(day: &str, p1: fn(&str) -> i64, p2: fn(&str) -> i64) {
             println!("{}", p2(&input))
         }
         _ => {
-            println!("Part 1: {}", p1(&input));
-            println!("Part 2: {}", p2(&input));
+            let start = Instant::now();
+            let part1 = p1(&input);
+            let elapsed1 = start.elapsed();
+            let part2 = p2(&input);
+            let elapsed2 = start.elapsed() - elapsed1;
+            println!("Part 1: {part1} took {elapsed1:?}");
+            println!("Part 2: {part2} took {elapsed2:?}");
         }
     }
 }

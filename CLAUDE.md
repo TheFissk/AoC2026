@@ -26,4 +26,4 @@ All day numbers are plain integers (`1`, not `01`); the justfile zero-pads them.
 
 ## Reference checker
 
-`reference/solutions.py` has a `solve(day, part, text)` function holding the reference solutions; it currently returns `0` for everything (placeholder). `reference/check.py` reads your input, calls `solve` for both parts, then runs your binary and parses its `Part N:` lines. If you change the binaries' output format, `check.py` will break.
+`reference/solutions.py` has a `solve(day, part, text)` function holding the reference solutions; it currently returns `0` for everything (placeholder). `reference/check.py` reads your input, calls `solve` for both parts, then runs your binary once per part with `input --part N --raw` and takes the last line of stdout as the answer, so the human-readable `Part N:` format can change freely, but `--raw` must keep printing the bare answer last.
