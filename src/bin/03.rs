@@ -1,8 +1,8 @@
-use aoc2026::{run, utils::Grid};
+use aoc2026::{InputKind, run, utils::Grid};
 
 const DAY: &str = "03";
 
-fn part1(input: &str) -> i64 {
+fn part1(input: &str, _: InputKind) -> i64 {
     let mut count = 0;
     let grid = Grid::parse(input.trim().lines(), |f| f == b'#');
     let largest_dim = grid.width.max(grid.height);
@@ -23,7 +23,7 @@ fn part1(input: &str) -> i64 {
     count
 }
 
-fn part2(input: &str) -> i64 {
+fn part2(input: &str, _: InputKind) -> i64 {
     let mut count = 0;
     eprint!("{input}");
     let grid = Grid::parse(input.trim().lines(), |f| f == b'#');
@@ -61,12 +61,12 @@ mod tests {
     #[test]
     fn part1_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part1(&input), 1);
+        assert_eq!(part1(&input, InputKind::Test), 1);
     }
 
     #[test]
     fn part2_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part2(&input), 5);
+        assert_eq!(part2(&input, InputKind::Test), 5);
     }
 }

@@ -1,8 +1,8 @@
-use aoc2026::run;
+use aoc2026::{InputKind, run};
 
 const DAY: &str = "04";
 
-fn part1(input: &str) -> i64 {
+fn part1(input: &str, _: InputKind) -> i64 {
     input
         .lines()
         .map(|l| {
@@ -39,7 +39,7 @@ fn part1(input: &str) -> i64 {
         .unwrap()
 }
 
-fn part2(input: &str) -> i64 {
+fn part2(input: &str, _: InputKind) -> i64 {
     let codes: Vec<u8> = input
         .as_bytes()
         .iter()
@@ -92,13 +92,13 @@ mod tests {
     #[test]
     fn part1_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part1(&input), 16);
+        assert_eq!(part1(&input, InputKind::Test), 16);
     }
 
     #[test]
     fn test_indiviual_strings() {
-        assert_eq!(part1("rgbrgbrgbr"), 3);
-        assert_eq!(part1("?rv"), 2);
+        assert_eq!(part1("rgbrgbrgbr", InputKind::Test), 3);
+        assert_eq!(part1("?rv", InputKind::Test), 2);
     }
 
     #[test]
@@ -117,6 +117,6 @@ mod tests {
           ??
           ?????
           ?r??v?r";
-        assert_eq!(part2(&input), 16);
+        assert_eq!(part2(&input, InputKind::Test), 16);
     }
 }

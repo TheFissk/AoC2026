@@ -1,13 +1,14 @@
 use std::{fs, path::Path, str::FromStr, time::Instant};
 pub mod utils;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InputKind {
     Test,
     Input,
 }
 
 impl InputKind {
-    fn folder(self) -> &'static str {
+    fn folder(&self) -> &'static str {
         match self {
             InputKind::Test => "tests",
             InputKind::Input => "inputs",
@@ -47,7 +48,11 @@ fn usage_error(s: &str) -> ! {
     std::process::exit(2)
 }
 
-pub fn run(day: &str, p1: fn(&str) -> i64, p2: fn(&str) -> i64) {
+pub fn run<R1: std::fmt::Display, R2: std::fmt::Display>(
+    day: &str,
+    p1: fn(&str, InputKind) -> R1,
+    p2: fn(&str, InputKind) -> R2,
+) {
     let mut args = std::env::args().skip(1);
 
     let mut is_raw = false;
@@ -83,19 +88,19 @@ pub fn run(day: &str, p1: fn(&str) -> i64, p2: fn(&str) -> i64) {
             if !is_raw {
                 print!("Part 1: ")
             }
-            println!("{}", p1(&input));
+            println!("{}", p1(&input, input_kind));
         }
         Some(2) => {
             if !is_raw {
                 print!("Part 2: ")
             }
-            println!("{}", p2(&input))
+            println!("{}", p2(&input, input_kind))
         }
         _ => {
             let start = Instant::now();
-            let part1 = p1(&input);
+            let part1 = p1(&input, input_kind);
             let elapsed1 = start.elapsed();
-            let part2 = p2(&input);
+            let part2 = p2(&input, input_kind);
             let elapsed2 = start.elapsed() - elapsed1;
             println!("Part 1: {part1} took {elapsed1:?}");
             println!("Part 2: {part2} took {elapsed2:?}");

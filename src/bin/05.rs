@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use aoc2026::run;
+use aoc2026::{InputKind, run};
 
 const DAY: &str = "05";
 
@@ -66,7 +66,7 @@ fn get_ops(input: &str) -> Vec<Box<dyn Fn(i64) -> i64>> {
         .collect()
 }
 
-fn part1(input: &str) -> i64 {
+fn part1(input: &str, _: InputKind) -> i64 {
     let ops: Vec<Box<dyn Fn(i64) -> i64>> = get_ops(input);
     let mut nums: HashSet<i64> = HashSet::new();
 
@@ -81,7 +81,7 @@ fn part1(input: &str) -> i64 {
     nums.iter().fold(0, |acc, num| acc + num)
 }
 
-fn part2(input: &str) -> i64 {
+fn part2(input: &str, _: InputKind) -> i64 {
     let ops: Vec<Box<dyn Fn(i64) -> i64>> = get_ops(input);
     let mut nums: HashSet<i64> = HashSet::from([0]);
     let mut todos: Vec<i64> = vec![0];
@@ -113,12 +113,12 @@ mod tests {
     #[test]
     fn part1_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part1(&input), 4268);
+        assert_eq!(part1(&input, InputKind::Test), 4268);
     }
 
     #[test]
     fn part2_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part2(&input), 35332647);
+        assert_eq!(part2(&input, InputKind::Test), 35332647);
     }
 }

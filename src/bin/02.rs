@@ -1,4 +1,4 @@
-use aoc2026::run;
+use aoc2026::{InputKind, run};
 
 const DAY: &str = "02";
 
@@ -14,7 +14,7 @@ fn to_index(c: u8) -> i64 {
     }
 }
 
-fn part1(input: &str) -> i64 {
+fn part1(input: &str, _: InputKind) -> i64 {
     let mut steps = 0;
     let mut position = 0;
     let instructions = input.trim().as_bytes();
@@ -35,7 +35,7 @@ fn part1(input: &str) -> i64 {
     steps
 }
 
-fn part2(input: &str) -> i64 {
+fn part2(input: &str, _: InputKind) -> i64 {
     //I'm going to assume at least one of each instruction
     input.trim().as_bytes().len() as i64 * 6 - 5
 }
@@ -52,12 +52,12 @@ mod tests {
     #[test]
     fn part1_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part1(&input), 23);
+        assert_eq!(part1(&input, InputKind::Test), 23);
     }
 
     #[test]
     fn part2_example() {
         let input = read_input(DAY, InputKind::Test).unwrap();
-        assert_eq!(part2(&input), 103);
+        assert_eq!(part2(&input, InputKind::Test), 103);
     }
 }
