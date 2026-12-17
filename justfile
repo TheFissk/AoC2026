@@ -49,7 +49,7 @@ fetch day:
 
 # Compare your answers to the reference solutions: `just check 1`
 check day:
-    uv run --quiet reference/check.py {{day}}
+    uv run --quiet --group reference reference/check.py {{day}}
 
 # Submit an answer: `just submit 5` (next unsolved part), `just submit 5 2`
 submit day *args:
