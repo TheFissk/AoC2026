@@ -55,11 +55,13 @@ pub fn run<R1: std::fmt::Display, R2: std::fmt::Display>(
 ) {
     let mut args = std::env::args().skip(1);
 
+    let mut bench = false;
     let mut is_raw = false;
     let mut part: Option<u8> = None;
     let mut input_kind = InputKind::Test;
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--bench" => bench = true,
             "--raw" => {
                 is_raw = true;
             }
@@ -83,6 +85,25 @@ pub fn run<R1: std::fmt::Display, R2: std::fmt::Display>(
     }
 
     let input = read_input(day, input_kind).unwrap();
+    if bench {
+        fn measure<T>(solve: impl FnOnce() -> T + std::panic::UnwindSafe) -> String {
+            let start = Instant::now();
+            match std::panic::catch_unwind(solve) {
+                Ok(answer) => {
+                    let elapsed = start.elapsed();
+                    std::hint::black_box(answer);
+                    elapsed.as_nanos().to_string()
+                }
+                Err(_) => "FAILED".into(),
+            }
+        }
+
+        let first = measure(|| p1(&input, input_kind));
+        let second = measure(|| p2(&input, input_kind));
+        eprintln!("BENCH {first} {second}");
+        return;
+    }
+
     match part {
         Some(1) => {
             if !is_raw {
