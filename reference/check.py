@@ -40,23 +40,6 @@ DAY_CELLS = {
 SKIP_CELLS = {10, 39, 66, 68, 70, 72, 74, 79, 95, 103}
 
 
-def day8_input(ns: dict) -> None:
-    """Day 8's notebook types Norvig's input into cell 81 (`seed, start, length`)
-    instead of reading a file. Replace it with the values from your input."""
-    text = ns["get_text"](8)
-    words = re.findall(r"\b[a-z]+\b", text)
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
-    if len(words) != 1 or len(numbers) != 2:
-        sys.exit("Day 8 input should hold one lowercase seed word and two numbers "
-                 f"(start, length); found words {words} and numbers {numbers}.")
-    ns["seed"], (ns["start"], ns["length"]) = words[0], numbers
-    ns["data8"] = (ns["seed"], ns["start"], ns["length"])
-
-
-# Run after the given cell, to swap Norvig's typed-in input for yours.
-AFTER_CELL = {81: day8_input}
-
-
 def cells(path: Path) -> dict[int, str]:
     parts = re.split(r"^# ---- cell (\d+)\n", path.read_text(), flags=re.M)
     return {int(n): code for n, code in zip(parts[1::2], parts[2::2])}
@@ -82,8 +65,6 @@ def reference_answers(day: int) -> dict[int, object]:
     for n in DAY_CELLS[day]:
         if n in solution_cells and n not in SKIP_CELLS:
             exec(solution_cells[n], ns)
-            if n in AFTER_CELL:
-                AFTER_CELL[n](ns)
     return results
 
 

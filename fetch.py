@@ -8,6 +8,7 @@ Creates:
     data/inputs/05.txt     your puzzle input (gitignored)
     data/tests/05.txt      empty file to paste the example into (never overwritten)
     src/bin/05.rs          copied from template.rs, if that file exists (never overwritten)
+    data/prose/05.html     the puzzle page, for `just prose 5` (gitignored; downloaded only if missing)
 
 Auth: aocd reads your session cookie from the AOC_SESSION env var or
 ~/.config/aocd/token. aocd also caches inputs locally, so re-running
@@ -20,6 +21,8 @@ import sys
 from pathlib import Path
 
 from aocd.models import Puzzle
+
+from prose import download, prose_path
 
 YEAR = 2026
 LAST_DAY = 12  # assumed 12 puzzles, as in 2025; update once announced
@@ -62,6 +65,9 @@ def main() -> None:
         bin_path.parent.mkdir(parents=True, exist_ok=True)
         bin_path.write_text(template.read_text().replace("{{DAY}}", nn))
         created.append(bin_path)
+
+    if not prose_path(day).exists():
+        created.append(download(day))
 
     print(f"Day {day}: {puzzle.title}")
     for path in created:

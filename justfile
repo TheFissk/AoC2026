@@ -51,6 +51,10 @@ fetch day:
 check day:
     uv run --quiet --group reference reference/check.py {{day}}
 
+# Show a day's puzzle text (saved to data/prose/): `just prose 8`, `just prose 8 --refresh`
+prose day *args:
+    @uv run --quiet prose.py {{day}} {{args}}
+
 # Submit an answer: `just submit 5` (next unsolved part), `just submit 5 2`
 submit day *args:
     uv run submit.py {{day}} {{args}}

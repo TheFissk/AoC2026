@@ -1,5 +1,6 @@
 # Extracted from https://github.com/norvig/pytudes/blob/ea49fef2090cb54e1856a6b10db2cce9424fecda/ipynb/Advent-2026.ipynb
-# Copyright (c) Peter Norvig, MIT License. Code cells only, unmodified.
+# Copyright (c) Peter Norvig, MIT License. Code cells only, unmodified except cell 81,
+# which parses the day 8 input file instead of hardcoding Norvig's values.
 
 # ---- cell 1
 %run AdventUtils.ipynb
@@ -306,7 +307,7 @@ answer(7.2, (13215, 14202), lambda:
 find_location_by_lsqr('SHOVEL', data7)
 
 # ---- cell 81
-data8 = seed, start, length = 'rqfdhsgw', 1298, 16
+data8 = seed, start, length = parse(8, lambda line: atom(line.split(':')[-1]))
 
 # ---- cell 83
 def compute_password(seed, start, length):

@@ -10,10 +10,11 @@ The intent is for the user to learn Rust. Agents are welcome to answer specific 
 
 All day numbers are plain integers (`1`, not `01`); the justfile zero-pads them.
 
-- `just fetch N`: download day N's input and scaffold its files (needs an AoC session cookie in `AOC_SESSION` or `~/.config/aocd/token`)
+- `just fetch N`: download day N's input (and its puzzle page to `data/prose/`, if not already saved) and scaffold its files (needs an AoC session cookie in `AOC_SESSION` or `~/.config/aocd/token`)
 - `just run N`: run day N on the real input; `just run N test` runs it on the example input
 - `just test N`: run day N's `#[test]` functions (equivalent to `cargo test --bin NN`; add a test name to run one test, e.g. `cargo test --bin 03 part2_example`)
 - `just check N`: compare day N's Rust answers with the reference Python solutions run on your input
+- `just prose N [--refresh]`: print day N's puzzle text. The page HTML is saved to `data/prose/NN.html` (gitignored) and reused; `--refresh` downloads it again
 - `just submit N [PART]`: run the part's example test, run day N with `input --part P --raw`, and submit the answer with aocd immediately, with no confirmation prompt. Without PART it submits the first unsolved part. It refuses the placeholder answer `0`.
 
 ## Structure
@@ -26,4 +27,4 @@ All day numbers are plain integers (`1`, not `01`); the justfile zero-pads them.
 
 ## Reference checker
 
-`reference/Advent_2026.py` and `reference/AdventUtils.py` are Peter Norvig's notebook code cells (github.com/norvig/pytudes, MIT License), extracted **unmodified** with `# ---- cell N` markers. Don't edit them. `reference/check.py` executes the cells for one day (mapping in `DAY_CELLS`, exploration-only cells in `SKIP_CELLS`), monkeypatches `get_text`/`parse`/`answer` so they read your input and record results, and formats point answers as `x,y`. Day 8's notebook types Norvig's input into the code, so `AFTER_CELL` swaps in the seed word and two numbers read from your input file. The checker needs the `reference` dependency group (matplotlib, numpy, scipy), which `just check` passes. `reference/solutions.py` is the older hand-written reference and is no longer used. The checker then runs your binary once per part with `input --part N --raw` and takes the last line of stdout as the answer, so the human-readable `Part N:` format can change freely, but `--raw` must keep printing the bare answer last.
+`reference/Advent_2026.py` and `reference/AdventUtils.py` are Peter Norvig's notebook code cells (github.com/norvig/pytudes, MIT License), extracted with `# ---- cell N` markers. Don't edit them, except for one change: cell 81 (day 8) originally hardcoded Norvig's input, and now parses `data/inputs/08.txt` like the other days. `reference/check.py` executes the cells for one day (mapping in `DAY_CELLS`, exploration-only cells in `SKIP_CELLS`), monkeypatches `get_text`/`parse`/`answer` so they read your input and record results, and formats point answers as `x,y`. The checker needs the `reference` dependency group (matplotlib, numpy, scipy), which `just check` passes. `reference/solutions.py` is the older hand-written reference and is no longer used. The checker then runs your binary once per part with `input --part N --raw` and takes the last line of stdout as the answer, so the human-readable `Part N:` format can change freely, but `--raw` must keep printing the bare answer last.
