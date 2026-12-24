@@ -4,10 +4,12 @@ const DAY: &str = "03";
 
 fn part1(input: &str, _: InputKind) -> i64 {
     let mut count = 0;
-    let grid = Grid::parse(input.trim().lines(), |f| f == b'#');
+    let grid = Grid::parse(input.trim().lines(), |f| f == '#');
     let largest_dim = grid.width.max(grid.height);
-    for ((x, y), v) in grid.iter_coords() {
-        if !v || x >= grid.width - 1 || y >= grid.height - 1 {
+    for grid_cell in grid.cells() {
+        let x = grid_cell.pos.x();
+        let y = grid_cell.pos.y();
+        if !grid_cell.value || x >= grid.width - 1 || y >= grid.height - 1 {
             continue;
         }
         let largest = x.max(y);
@@ -25,11 +27,14 @@ fn part1(input: &str, _: InputKind) -> i64 {
 
 fn part2(input: &str, _: InputKind) -> i64 {
     let mut count = 0;
-    eprint!("{input}");
-    let grid = Grid::parse(input.trim().lines(), |f| f == b'#');
+    let grid = Grid::parse(input.trim().lines(), |f| f == '#');
     let mut candidates: Vec<(i64, i64)> = grid
-        .iter_coords()
-        .filter_map(|(c, &v)| v.then_some((c.0 as i64, c.1 as i64)))
+        .cells()
+        .filter_map(|grid_cell| {
+            grid_cell
+                .value
+                .then_some((grid_cell.pos.x() as i64, grid_cell.pos.y() as i64))
+        })
         .rev()
         .collect();
     while let Some((fx, fy)) = candidates.pop() {

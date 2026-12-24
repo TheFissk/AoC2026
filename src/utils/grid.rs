@@ -1,9 +1,21 @@
-use std::ops::{Index, IndexMut};
+use std::{
+    iter::FusedIterator,
+    ops::{Index, IndexMut},
+    writeln,
+};
+
+use crate::utils::Vec2;
 
 pub struct Grid<T> {
     pub width: usize,
     pub height: usize,
     cells: Vec<T>,
+}
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct GridCell<'a, T> {
+    pub pos: Vec2<usize>,
+    pub value: &'a T,
 }
 
 impl<T> Grid<T> {
@@ -32,8 +44,14 @@ impl<T> Grid<T> {
             cells,
         }
     }
-    pub fn parse<'a>(rows: impl IntoIterator<Item = &'a str>, f: impl Fn(u8) -> T) -> Self {
-        Self::from_rows(rows.into_iter().map(|row| row.bytes().map(&f)))
+    pub fn parse<'a>(
+        rows: impl IntoIterator<Item = &'a str>,
+        mut f: impl FnMut(char) -> T,
+    ) -> Self {
+        Self::from_rows(
+            rows.into_iter()
+                .map(|row| row.chars().map(&mut f).collect::<Vec<T>>()),
+        )
     }
 
     pub fn get<N: TryInto<usize>>(&self, x: N, y: N) -> Option<&T> {
@@ -46,24 +64,15 @@ impl<T> Grid<T> {
         self.index(x, y).map(|i| &mut self.cells[i])
     }
 
-    pub fn iter(&self) -> impl DoubleEndedIterator<Item = &T> + ExactSizeIterator {
+    pub fn iter(&self) -> std::slice::Iter<'_, T> {
         self.cells.iter()
     }
 
-    pub fn iter_mut(&mut self) -> impl DoubleEndedIterator<Item = &mut T> + ExactSizeIterator {
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, T> {
         self.cells.iter_mut()
     }
 
-    pub fn iter_coords(
-        &self,
-    ) -> impl DoubleEndedIterator<Item = ((usize, usize), &T)> + ExactSizeIterator {
-        self.cells
-            .iter()
-            .enumerate()
-            .map(|(i, v)| ((i % self.width, i / self.width), v))
-    }
-
-    pub fn map<U>(&self, f: impl FnMut(&T) -> U) -> Grid<U> {
+    pub fn map<'a, U>(&self, f: impl FnMut(&T) -> U) -> Grid<U> {
         Grid {
             width: self.width,
             height: self.height,
@@ -71,16 +80,39 @@ impl<T> Grid<T> {
         }
     }
 
-    pub fn map_coords<U>(&self, mut f: impl FnMut((usize, usize), &T) -> U) -> Grid<U> {
+    pub fn cells<'a>(
+        &'a self,
+    ) -> impl DoubleEndedIterator<Item = GridCell<'a, T>> + ExactSizeIterator + FusedIterator + Clone
+    {
+        self.cells.iter().enumerate().map(|(i, v)| GridCell {
+            pos: self.from_index(i).unwrap_or_else(|| unreachable!()),
+            value: v,
+        })
+    }
+
+    pub fn map_cells<'a, U>(&'a self, mut f: impl FnMut(GridCell<'a, T>) -> U) -> Grid<U> {
         Grid {
             width: self.width,
             height: self.height,
-            cells: self.iter_coords().map(|(p, v)| f(p, v)).collect(),
+            cells: self.cells().map(|grid_cell| f(grid_cell)).collect(),
         }
     }
 
     fn index(&self, x: usize, y: usize) -> Option<usize> {
         (x < self.width && y < self.height).then(|| y * self.width + x)
+    }
+
+    fn from_index(&self, i: usize) -> Option<Vec2<usize>> {
+        (i < self.cells.len()).then(|| Vec2::new(i % self.width, i / self.width))
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Grid<T> {
+    type Item = &'a T;
+    type IntoIter = std::slice::Iter<'a, T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
     }
 }
 
@@ -104,5 +136,19 @@ impl<T> Index<(usize, usize)> for Grid<T> {
 impl<T> IndexMut<(usize, usize)> for Grid<T> {
     fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut T {
         self.get_mut(x, y).expect("grid index out of bounds")
+    }
+}
+
+impl<T: std::fmt::Display> std::fmt::Display for Grid<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                write!(f, "{}", self[(x, y)])?;
+            }
+            if y <= self.height {
+                writeln!(f)?
+            }
+        }
+        Ok(())
     }
 }

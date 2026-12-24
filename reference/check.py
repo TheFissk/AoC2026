@@ -41,7 +41,7 @@ SKIP_CELLS = {10, 39, 66, 68, 70, 72, 74, 79, 95, 103}
 
 
 def cells(path: Path) -> dict[int, str]:
-    parts = re.split(r"^# ---- cell (\d+)\n", path.read_text(), flags=re.M)
+    parts = re.split(r"^# ---- cell (\d+)\n", path.read_text(encoding="utf-8"), flags=re.M)
     return {int(n): code for n, code in zip(parts[1::2], parts[2::2])}
 
 
@@ -52,7 +52,7 @@ def reference_answers(day: int) -> dict[int, object]:
 
     # Read your input instead of Norvig's, and don't print input previews.
     ns["get_text"] = lambda d: d if isinstance(d, str) else (
-        ROOT / "data" / "inputs" / f"{d:02d}.txt").read_text()
+        ROOT / "data" / "inputs" / f"{d:02d}.txt").read_text(encoding="utf-8")
     original_parse = ns["parse"]
     ns["parse"] = lambda *a, **kw: original_parse(*a, **{**kw, "show": 0})
 
@@ -109,9 +109,9 @@ def main() -> None:
         if got is None:
             status = "-  (no output)"
         elif got == want:
-            status = "✓  correct"
+            status = "OK  correct"
         else:
-            status = "✗  wrong"
+            status = "X  wrong"
         print(f"Part {part}: {status:<16} yours: {got or '-':<18} reference: {want}")
 
 

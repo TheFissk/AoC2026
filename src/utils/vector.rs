@@ -5,7 +5,7 @@ use std::{
     },
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Vector<T, const N: usize>([T; N]);
 
 pub type Vec2<T> = Vector<T, 2>;
