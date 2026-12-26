@@ -54,6 +54,18 @@ impl<T> Grid<T> {
         )
     }
 
+    pub fn parse_cells<'a>(
+        rows: impl IntoIterator<Item = &'a str>,
+        mut f: impl FnMut(Vec2<usize>, char) -> T,
+    ) -> Self {
+        Self::from_rows(rows.into_iter().enumerate().map(|(y, row)| {
+            row.chars()
+                .enumerate()
+                .map(|(x, c)| f(Vec2::new(x, y), c))
+                .collect::<Vec<T>>()
+        }))
+    }
+
     pub fn get<N: TryInto<usize>>(&self, x: N, y: N) -> Option<&T> {
         let (x, y) = (x.try_into().ok()?, y.try_into().ok()?);
         self.index(x, y).map(|i| &self.cells[i])
