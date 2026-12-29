@@ -191,6 +191,38 @@ impl<const N: usize, T: Div<Output = T> + Copy> Div<T> for Vector<T, N> {
     }
 }
 
+impl<const N: usize> Vector<usize, N> {
+    pub fn checked_add_signed(mut self, rhs: Vector<isize, N>) -> Option<Self> {
+        for (l, r) in self.0.iter_mut().zip(rhs.0) {
+            *l = l.checked_add_signed(r)?
+        }
+        Some(self)
+    }
+    pub fn checked_add(mut self, rhs: Self) -> Option<Self> {
+        for (l, r) in self.0.iter_mut().zip(rhs.0) {
+            *l = l.checked_add(r)?
+        }
+        Some(self)
+    }
+    pub fn checked_sub_signed(mut self, rhs: Vector<isize, N>) -> Option<Self> {
+        for (l, r) in self.0.iter_mut().zip(rhs.0) {
+            *l = l.checked_sub_signed(r)?
+        }
+        Some(self)
+    }
+    pub fn checked_sub(mut self, rhs: Self) -> Option<Self> {
+        for (l, r) in self.0.iter_mut().zip(rhs.0) {
+            *l = l.checked_sub(r)?
+        }
+        Some(self)
+    }
+}
+
+impl<T: Default, const N: usize> Default for Vector<T, N> {
+    fn default() -> Self {
+        Vector(std::array::from_fn(|_| T::default()))
+    }
+}
 impl<const N: usize, T> From<[T; N]> for Vector<T, N> {
     fn from(a: [T; N]) -> Self {
         Vector(a)

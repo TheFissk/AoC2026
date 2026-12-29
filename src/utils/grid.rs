@@ -12,7 +12,7 @@ pub struct Grid<T> {
     cells: Vec<T>,
 }
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 pub struct GridCell<'a, T> {
     pub pos: Vec2<usize>,
     pub value: &'a T,
@@ -66,14 +66,14 @@ impl<T> Grid<T> {
         }))
     }
 
-    pub fn get<N: TryInto<usize>>(&self, x: N, y: N) -> Option<&T> {
-        let (x, y) = (x.try_into().ok()?, y.try_into().ok()?);
-        self.index(x, y).map(|i| &self.cells[i])
+    pub fn get(&self, pos: &Vec2<usize>) -> Option<&T> {
+        self.index(pos.x(), pos.y())
+            .and_then(|i| Some(&self.cells[i]))
     }
 
-    pub fn get_mut<N: TryInto<usize>>(&mut self, x: N, y: N) -> Option<&mut T> {
-        let (x, y) = (x.try_into().ok()?, y.try_into().ok()?);
-        self.index(x, y).map(|i| &mut self.cells[i])
+    pub fn get_mut(&mut self, pos: &Vec2<usize>) -> Option<&mut T> {
+        self.index(pos.x(), pos.y())
+            .and_then(|i| Some(&mut self.cells[i]))
     }
 
     pub fn iter(&self) -> std::slice::Iter<'_, T> {
@@ -141,13 +141,15 @@ impl<T: Clone> Grid<T> {
 impl<T> Index<(usize, usize)> for Grid<T> {
     type Output = T;
     fn index(&self, (x, y): (usize, usize)) -> &T {
-        self.get(x, y).expect("grid index out of bounds")
+        self.get(&Vec2::new(x, y))
+            .expect("grid index out of bounds")
     }
 }
 
 impl<T> IndexMut<(usize, usize)> for Grid<T> {
     fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut T {
-        self.get_mut(x, y).expect("grid index out of bounds")
+        self.get_mut(&Vec2::new(x, y))
+            .expect("grid index out of bounds")
     }
 }
 

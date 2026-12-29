@@ -108,19 +108,16 @@ fn get_neighbours<'a>(
     let mut res = Vec::<(Direction, GridCell<'a, Trace>)>::new();
     for nd in DIRECTIONS {
         let neighbour_dir = nd.get_transform();
-        let Some(nx) = pos.x().checked_add_signed(neighbour_dir.x()) else {
+        let Some(npos) = pos.checked_add_signed(neighbour_dir) else {
             continue;
         };
-        let Some(ny) = pos.y().checked_add_signed(neighbour_dir.y()) else {
-            continue;
-        };
-        let Some(value) = grid.get(nx, ny) else {
+        let Some(value) = grid.get(&npos) else {
             continue;
         };
         res.push((
             nd,
             GridCell {
-                pos: Vec2::new(nx, ny),
+                pos: npos,
                 value: value,
             },
         ));

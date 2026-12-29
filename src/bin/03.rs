@@ -1,4 +1,7 @@
-use aoc2026::{InputKind, run, utils::Grid};
+use aoc2026::{
+    InputKind, run,
+    utils::{Grid, Vec2, grid::GridCell},
+};
 
 const DAY: &str = "03";
 
@@ -28,24 +31,23 @@ fn part1(input: &str, _: InputKind) -> i64 {
 fn part2(input: &str, _: InputKind) -> i64 {
     let mut count = 0;
     let grid = Grid::parse(input.trim().lines(), |f| f == '#');
-    let mut candidates: Vec<(i64, i64)> = grid
-        .cells()
-        .filter_map(|grid_cell| {
-            grid_cell
-                .value
-                .then_some((grid_cell.pos.x() as i64, grid_cell.pos.y() as i64))
-        })
-        .rev()
-        .collect();
-    while let Some((fx, fy)) = candidates.pop() {
-        for &(sx, sy) in &candidates {
-            let (dx, dy) = (fx - sx, sy - fy);
+    let mut candidates: Vec<GridCell<bool>> = grid.cells().filter(|gc| *gc.value).rev().collect();
+    while let Some(first_gc) = candidates.pop() {
+        for &second_gc in &candidates {
+            let Some(dx) = first_gc.pos.x().checked_sub(second_gc.pos.x()) else {
+                continue;
+            };
+            let Some(dy) = second_gc.pos.y().checked_sub(first_gc.pos.y()) else {
+                continue;
+            };
             //only look in the bottom right coordinate
-            if dx < 0 || dy < 1 {
+            if dy < 1 {
                 continue;
             }
-            if *grid.get(fx + dy, fy + dx).unwrap_or(&false)
-                && *grid.get(sx + dy, sy + dx).unwrap_or(&false)
+            let delta_pos = Vec2::new(dy, dx); // the edge from first to second, turned 90°
+
+            if *grid.get(&(first_gc.pos + delta_pos)).unwrap_or(&false)
+                && *grid.get(&(second_gc.pos + delta_pos)).unwrap_or(&false)
             {
                 count += 1;
             }
